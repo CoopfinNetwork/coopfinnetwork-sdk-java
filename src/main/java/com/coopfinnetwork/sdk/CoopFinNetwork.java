@@ -78,6 +78,7 @@ public final class CoopFinNetwork {
     private long tokenExpires;
 
     private final Checkout checkout = new Checkout();
+    private final CardPayments cardPayments = new CardPayments();
     private final Cardholders cardholders = new Cardholders();
     private final Cards cards = new Cards();
     private final Esim esim = new Esim();
@@ -101,6 +102,7 @@ public final class CoopFinNetwork {
 
     public String environment() { return environment; }
     public Checkout checkout() { return checkout; }
+    public CardPayments cardPayments() { return cardPayments; }
     public Cardholders cardholders() { return cardholders; }
     public Cards cards() { return cards; }
     public Esim esim() { return esim; }
@@ -241,6 +243,16 @@ public final class CoopFinNetwork {
         public JsonObject createSession(Map<String, ?> params) { return request("POST", "/payment/checkout/create_session", null, params); }
         /** Reads a session and its payments by your order_id. "paid" is true once a payment succeeded. */
         public JsonObject getSession(String orderId) { return request("GET", "/payment/checkout/get_session", q("order_id", orderId), null); }
+        /** Cancels the subscription of an order (live only). By default it runs until the end of the paid period; pass false to stop now (no refund). */
+        public JsonObject cancelSubscription(String orderId, boolean atPeriodEnd) { return request("POST", "/payment/checkout/cancel_subscription", null, Map.of("order_id", orderId, "at_period_end", atPeriodEnd)); }
+    }
+
+    /** Visa and Mastercard payments from your customers (not the cards you issue). Live needs the Card payments service. */
+    public final class CardPayments {
+        /** Card payment: send your customer to the returned payment_url (card page only). Amount in USD, your own unique reference_id. Add interval "month" or "year" (with email, live only) for a subscription. */
+        public JsonObject create(Map<String, ?> params) { return request("POST", "/payment/card/create_payment", null, params); }
+        /** Reads a card payment by your reference_id: payment_status is pending, success or failed; paid is true once it succeeded. */
+        public JsonObject get(String referenceId) { return request("GET", "/payment/card/get_payment", q("reference_id", referenceId), null); }
     }
 
     public final class Cardholders {
